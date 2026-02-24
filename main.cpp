@@ -1,11 +1,20 @@
 #include <iostream>
 #include <string>
-#include <unistd.h>
+
+#ifdef _WIN32
+    #include <conio.h>
+    #define GETCH char klawisz = _getch();
+    #define KBHIT _kbhit
+#else
+    #include <unistd.h>
+    #include "ustawienia_terminala.h"
+    #define GETCH getch
+    #define KBHIT kbhit
+#endif
 
 #include "Punkt.h"
 #include "Waz.h"
 #include "Narzedzia.h"
-#include "ustawienia_terminala.h"
 
 int main(){
     Waz waz;
@@ -13,17 +22,28 @@ int main(){
     do{
         Rysuj(waz.getCialo(), jablko);
         std::this_thread::sleep_for(std::chrono::milliseconds(175));
-        if(kbhit()){
-            char klawisz = getch();
-            if(klawisz == 27){
-                getch();
-                switch(getch()){
-                    case 'A': waz.zmienKierunek(Kierunek::gora); break;
-                    case 'B': waz.zmienKierunek(Kierunek::dol); break;
-                    case 'C': waz.zmienKierunek(Kierunek::prawo); break;
-                    case 'D': waz.zmienKierunek(Kierunek::lewo); break;
+        if(KBHIT()){
+            char klawisz = GETCH();
+            #ifdef _WIN32
+                if(klawisz == 224 || klawisz == 0 || klawisz == -32){
+                    switch(GETCH()){
+                        case 72: waz.zmienKierunek(Kierunek::gora); break;
+                        case 80: waz.zmienKierunek(Kierunek::dol); break;
+                        case 77: waz.zmienKierunek(Kierunek::prawo); break;
+                        case 75: waz.zmienKierunek(Kierunek::lewo); break;
+                    }
                 }
-            }
+            #else
+                if(klawisz == 27){
+                    GETCH();
+                    switch(GETCH()){
+                        case 'A': waz.zmienKierunek(Kierunek::gora); break;
+                        case 'B': waz.zmienKierunek(Kierunek::dol); break;
+                        case 'C': waz.zmienKierunek(Kierunek::prawo); break;
+                        case 'D': waz.zmienKierunek(Kierunek::lewo); break;
+                    }
+                }
+            #endif
         }
         waz.ruszSie();
         if(waz.getCialo()[0].x == jablko.x && waz.getCialo()[0].y == jablko.y){
