@@ -1,3 +1,3 @@
 A simple game of snake written in C++ as a coding excersise.
 
-Warning: the game is prepared to work on Linux, it may not work on other systems
+To play just run main.cpp file and control snake using arrow keys
